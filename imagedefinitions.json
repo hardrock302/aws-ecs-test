@@ -1,0 +1,6 @@
+[
+    {
+    "name": "hello-world",
+    "imageUri": "221720016348.dkr.ecr.us-east-1.amazonaws.com/test/awsecr"
+    }
+]
