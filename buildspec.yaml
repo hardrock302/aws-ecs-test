@@ -1,0 +1,27 @@
+version: 0.2
+
+env:
+  variables:
+    IMAGE_REPO_NAME: "test/awsecr"
+    ECS_CONTAINER_NAME: "hello-world"
+
+phases:
+  pre_build:
+    commands:
+      - 'ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"'
+      - 'REPOSITORY_URI="${ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}"'
+      - 'IMAGE_TAG="${CODEBUILD_RESOLVED_SOURCE_VERSION:-${CODEBUILD_BUILD_NUMBER}}"'
+      - 'export ACCOUNT_ID REPOSITORY_URI IMAGE_TAG'
+      - 'aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"'
+  build:
+    commands:
+      - 'IMAGE_URI="${REPOSITORY_URI}:${IMAGE_TAG}"'
+      - 'export IMAGE_URI'
+      - 'docker build --file Containerfile --tag "${IMAGE_URI}" .'
+      - 'docker push "${IMAGE_URI}"'
+      - |
+        printf '[{"name":"%s","imageUri":"%s"}]\n' "$ECS_CONTAINER_NAME" "$IMAGE_URI" > imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json
