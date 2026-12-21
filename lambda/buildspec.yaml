@@ -1,0 +1,22 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      golang: 1.27
+  build:
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/lambda" && go mod download
+      - cd "$CODEBUILD_SRC_DIR/lambda" && go test ./...
+      # Match GOARCH (arm64 or amd64) to your Lambda function architecture
+      - cd "$CODEBUILD_SRC_DIR/lambda" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -tags lambda.norpc -o bootstrap .
+      - cd "$CODEBUILD_SRC_DIR/lambda" && zip function.zip bootstrap
+  post_build:
+    commands:
+      - aws lambda update-function-code --function-name "$LAMBDA_FUNCTION_NAME" --zip-file "fileb://$CODEBUILD_SRC_DIR/lambda/function.zip"
+      - aws lambda wait function-updated --function-name "$LAMBDA_FUNCTION_NAME"
+
+artifacts:
+  base-directory: lambda
+  files:
+    - function.zip
