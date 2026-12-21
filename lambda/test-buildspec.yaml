@@ -1,0 +1,10 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      golang: 1.27
+  build:
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/lambda" && go mod download
+      - cd "$CODEBUILD_SRC_DIR/lambda" && go test ./...

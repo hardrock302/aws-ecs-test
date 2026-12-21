@@ -7,7 +7,6 @@ phases:
   build:
     commands:
       - cd "$CODEBUILD_SRC_DIR/lambda" && go mod download
-      - cd "$CODEBUILD_SRC_DIR/lambda" && go test ./...
       # Match GOARCH (arm64 or amd64) to your Lambda function architecture
       - cd "$CODEBUILD_SRC_DIR/lambda" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -tags lambda.norpc -o bootstrap .
       - cd "$CODEBUILD_SRC_DIR/lambda" && zip function.zip bootstrap
